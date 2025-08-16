@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Study Calendar · Aug 18 – Sep 19</title>
+<style>
+  :root{
+    --bg:#0b0b0c; --card:#121215; --muted:#1a1a1f; --ink:#e9e9ec; --ink-2:#b9b9c2; --accent:#8f9bff; --accent-2:#b5bdfc; --ok:#7ce2bd; --warn:#ffd27a; --bad:#ff9da0;
+    --ring:#2a2a31; --grid:#1a1a1e; --shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  .light{
+    --bg:#fafafc; --card:#ffffff; --muted:#f3f4f8; --ink:#15161a; --ink-2:#4c5161; --accent:#4a57ff; --accent-2:#7480ff; --ok:#0ea47a; --warn:#b16d00; --bad:#c23a40;
+    --ring:#e7e7ef; --grid:#ececf3; --shadow:0 8px 30px rgba(10,10,30,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+  .wrap{max-width:1150px;margin:28px auto;padding:0 18px}
+  header{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .title{display:flex;gap:12px;align-items:center}
+  .title h1{font:700 22px/1.2 Inter;margin:0}
+  .sub{color:var(--ink-2);font-size:13px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  button, .ghost{border:1px solid var(--ring);background:var(--card);color:var(--ink);padding:10px 12px;border-radius:12px;cursor:pointer;box-shadow:var(--shadow)}
+  button:hover{border-color:var(--accent)}
+  .pill{border:none;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white}
+  .ghost{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:16px}
+  @media (max-width:980px){.layout{grid-template-columns:1fr}}
+  /* left rail */
+  .card{background:var(--card);border:1px solid var(--ring);border-radius:16px;box-shadow:var(--shadow)}
+  .card .pad{padding:16px}
+  .progress{display:flex;gap:14px;align-items:center}
+  .ring{--size:84px;width:var(--size);height:var(--size);border-radius:50%;display:grid;place-items:center;background:
+      conic-gradient(var(--accent) calc(var(--pct)*1%), #2c2c34 0); position:relative}
+  .ring::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card)}
+  .ring span{position:relative;font-weight:700}
+  .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .kpi div{background:var(--muted);border-radius:12px;padding:12px}
+  .kpi b{display:block;font-size:18px;margin-bottom:4px}
+  .timer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+  .timer .face{grid-column:1/-1;background:var(--muted);border-radius:12px;padding:12px;text-align:center;font-weight:700}
+  /* calendar */
+  .cal{background:var(--card);border:1px solid var(--ring);border-radius:16px;overflow:hidden}
+  .cal .bar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--ring)}
+  .cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--grid);padding:1px}
+  .cal .cell{background:var(--card);min-height:110px;padding:10px;border-radius:8px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+  .cal .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--grid);border-bottom:1px solid var(--ring)}
+  .cal .dow span{padding:10px 12px;background:var(--card);font-size:12px;color:var(--ink-2)}
+  .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;font-size:12px;border:1px solid var(--ring);width:max-content}
+  .subject{font-weight:700}
+  .exam{border-color:var(--bad);color:var(--bad)}
+  .rev{border-color:var(--accent);color:var(--accent)}
+  .done{opacity:.6}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:18px}
+  .modal.show{display:grid}
+  .sheet{background:var(--card);border:1px solid var(--ring);border-radius:16px;max-width:760px;width:100%;box-shadow:var(--shadow);overflow:hidden}
+  .sheet .head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--ring)}
+  .sheet .body{padding:14px 16px;display:grid;gap:12px}
+  .tasks{display:grid;gap:8px}
+  .task{display:flex;gap:10px;align-items:flex-start;background:var(--muted);padding:10px;border-radius:12px}
+  .task input{transform:translateY(3px)}
+  .flex{display:flex;gap:8px;flex-wrap:wrap}
+  textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--ring);background:var(--card);color:var(--ink);padding:10px}
+  .small{font-size:12px;color:var(--ink-2)}
+  .divider{height:1px;background:var(--ring);margin:4px 0}
+  .right{display:flex;gap:8px;align-items:center}
+  .accent{color:var(--accent)}
+  .muted{color:var(--ink-2)}
+  /* checkbox styling */
+  input[type="checkbox"]{width:18px;height:18px;border:1px solid var(--ring);appearance:none;border-radius:6px;background:var(--card);position:relative;cursor:pointer}
+  input[type="checkbox"]:checked{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent}
+  input[type="checkbox"]:checked::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:2px solid white;border-top:none;border-left:none;transform:rotate(45deg)}
+  .foot{padding:10px 16px;border-top:1px solid var(--ring);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .linklike{border:none;background:none;color:var(--accent);cursor:pointer}
+</style>
+</head>
+<body class="light">
+<div class="wrap">
+  <header>
+    <div class="title">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 2v2M16 2v2M4 7h16M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <div>
+        <h1>Study Calendar · Aug 18 – Sep 19</h1>
+        <div class="sub">ISC Class 12 • Greenwood High • India • Auto-saves locally</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="themeBtn" title="Toggle theme">🌗 Theme</button>
+      <button id="exportBtn" class="ghost" title="Export progress">⬇️ Export</button>
+      <label class="ghost" style="padding:8px 12px;cursor:pointer">⬆️ Import
+        <input id="importInput" type="file" accept="application/json" style="display:none">
+      </label>
+      <button id="resetAll" class="ghost" title="Reset all progress">♻️ Reset</button>
+      <a class="pill ghost" href="#timer">⏱ Focus</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Left rail -->
+    <aside class="card">
+      <div class="pad">
+        <div class="progress">
+          <div class="ring" id="ring" style="--pct:0"><span id="pct">0%</span></div>
+          <div>
+            <div class="muted">Overall progress</div>
+            <div class="small">Checked tasks / Total tasks</div>
+            <div class="small" id="counts">0 / 0</div>
+          </div>
+        </div>
+        <div class="kpi" style="margin-top:12px">
+          <div><b id="kpi-syl">0%</b><span class="small">Syllabus phase</span></div>
+          <div><b id="kpi-rev">0%</b><span class="small">Revision & exams</span></div>
+        </div>
+
+        <div class="divider"></div>
+        <h3 style="margin:12px 0 6px 0;font-size:16px">Subjects</h3>
+        <div class="flex" id="filters"></div>
+        <div class="divider"></div>
+
+        <a id="timer" style="position:relative;top:-64px"></a>
+        <h3 style="margin:12px 0 6px 0;font-size:16px">Pomodoro Focus</h3>
+        <div class="timer">
+          <div class="face"><span id="clock">25:00</span></div>
+          <button id="startPom">Start</button>
+          <button id="stopPom">Stop</button>
+          <button id="resetPom">Reset</button>
+          <button id="work25">Work 25</button>
+          <button id="short5">Break 5</button>
+          <button id="long15">Break 15</button>
+        </div>
+        <div class="small" style="margin-top:8px">Tip: 25/5 × 4, then a 15-min long break.</div>
+      </div>
+    </aside>
+
+    <!-- Calendar -->
+    <section class="cal">
+      <div class="bar">
+        <div><strong id="monthTitle">August 2025 – September 2025</strong></div>
+        <div class="small">Click a day → check tasks, add notes, mark complete.</div>
+      </div>
+      <div class="dow">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div id="grid" class="grid" aria-label="Calendar grid"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+  <div class="sheet">
+    <div class="head">
+      <div>
+        <div id="dayTitle" style="font-weight:800"></div>
+        <div id="daySubtitle" class="small"></div>
+      </div>
+      <div class="right">
+        <button id="markAll" class="ghost">Mark all done</button>
+        <button id="resetDay" class="ghost">Reset day</button>
+        <button id="closeModal" class="pill">Close</button>
+      </div>
+    </div>
+    <div class="body">
+      <div class="tasks" id="taskList"></div>
+      <div class="divider"></div>
+      <div>
+        <div class="small" style="margin-bottom:6px">Add a custom task (saved for this day):</div>
+        <div class="flex">
+          <input id="customInput" placeholder="e.g., ‘Call teacher’ or ‘Revise Poem C’" style="flex:1;border-radius:12px;border:1px solid var(--ring);background:var(--card);color:var(--ink);padding:10px" />
+          <button id="addCustom" class="ghost">Add</button>
+        </div>
+      </div>
+      <div>
+        <div class="small" style="margin-bottom:6px">Notes:</div>
+        <textarea id="notes"></textarea>
+      </div>
+    </div>
+    <div class="foot">
+      <div class="small">Auto-saved locally · Export to back up</div>
+      <div class="small">Pro tip: Use Focus timer while you work</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== DATA (exact per plan) ========== */
+// Helper to make dates (local for India)
+const D = (d) => new Date(d+' 00:00:00');
+
+// Syllabus (Aug 18 – Sep 4)
+const plan = [
+  // date, subject, tasks[]
+  ['2025-08-18','Legal Studies',[
+    'Unit 1: Bhartiya Nyaya Sanhita — intro, changes, objectives',
+    'Unit 2: Alternate Dispute Resolution Mechanism — basics',
+    'Practice short questions: Units 1–2',
+    'Flashcards: key sections/terms'
+  ]],
+  ['2025-08-19','Legal Studies',[
+    'Unit 4: Indian Contract Act — offer, acceptance, consideration',
+    'Practice contract formation questions',
+    'Unit 5: Law of Torts — negligence, strict & vicarious liability',
+    'Unit 6: Transfer of Property Act — sale, lease, mortgage (basics)',
+    'Unit 7: Fundamental Rights, Duties & DPSP — quick list'
+  ]],
+  ['2025-08-20','Commerce',[
+    'Ch 1: Nature & Purpose of Business',
+    'Ch 2: Forms of Business Organisation',
+    'Ch 3: Private & Public Sector',
+    'Ch 4: Business Services'
+  ]],
+  ['2025-08-21','Commerce',[
+    'Ch 5: Emerging Modes of Business',
+    'Ch 6: Social Responsibility of Business',
+    'Ch 7: Formation of a Company',
+    'Ch 8: Sources of Business Finance',
+    'Ch 9: MSMEs',
+    'Ch 13: Marketing Concepts',
+    'Ch 14: Consumer Protection'
+  ]],
+  ['2025-08-22','Economics',[
+    'Ch 2: Micro – Intro',
+    'Ch 3: Consumer Equilibrium',
+    'Ch 4: Demand',
+    'Ch 5: Elasticity of Demand'
+  ]],
+  ['2025-08-23','Economics',[
+    'Ch 6: Production',
+    'Ch 7: Cost',
+    'Ch 8: Revenue',
+    'Ch 9: Producer Equilibrium',
+    'Numerical practice set'
+  ]],
+  ['2025-08-24','Economics',[
+    'Ch 10: Market Forms',
+    'Ch 11: National Income',
+    'Ch 12: Money',
+    'Ch 18: Balance of Payments',
+    'Past paper (data-based Qs)'
+  ]],
+  ['2025-08-25','Accounts',[
+    'Ch 1: Partnership Fundamentals',
+    'Ch 2: Goodwill Valuation'
+  ]],
+  ['2025-08-26','Accounts',[
+    'Ch 3: Admission of Partner — basics'
+  ]],
+  ['2025-08-27','Accounts',[
+    'Ch 4: Admission — adjustments'
+  ]],
+  ['2025-08-28','Accounts',[
+    'Ch 5: Retirement of Partner — basics'
+  ]],
+  ['2025-08-29','Accounts',[
+    'Ch 6: Retirement — adjustments'
+  ]],
+  ['2025-08-30','Accounts',[
+    'Ch 7: Death of Partner',
+    'Ch 8: Dissolution of Partnership',
+    'Practice: Partnership Qs',
+    'Ch 9: Issue of Shares',
+    'Ch 10: Issue of Debentures'
+  ]],
+  ['2025-08-31','Accounts',[
+    'Ch 11: Redemption of Debentures',
+    'Comparative Statements',
+    'Common Size Statements',
+    'Ratio Analysis',
+    'Mock: Accounts (timed)'
+  ]],
+  ['2025-09-01','English Literature',[
+    'Macbeth Act 3–4 (key scenes, quotes)',
+    '1 Prose piece',
+    '1 Poem (as per syllabus)'
+  ]],
+  ['2025-09-02','English Literature',[
+    'Macbeth Act 5',
+    '2 Prose pieces',
+    '2 Poems'
+  ]],
+  ['2025-09-03','English Literature',[
+    'Remaining Prose & Poems',
+    'Past questions: Macbeth + Prose + Poems'
+  ]],
+  ['2025-09-04','English Language',[
+    'Composition & Directed Writing practice',
+    'Proposal writing practice',
+    'Grammar (Transformations, Prepositions, Verbs)',
+    'Reading Comprehension',
+    'Full Language paper (timed)'
+  ]],
+  ['2025-09-05','Buffer',[
+    'Catch-up / weak topics',
+  ]],
+
+  // Revision & Exams (Sep 6 – Sep 19)
+  ['2025-09-06','Commerce Revision',[
+    'Ch 1–6 quick notes',
+    'Past questions set 1'
+  ]],
+  ['2025-09-07','Economics Revision',[
+    'Ch 2–12 recap + Ch 18',
+    'Past questions set 1'
+  ]],
+  ['2025-09-08','Accounts Revision',[
+    'Partnership (Ch 1–6) quick recap',
+    'Past questions: Partnership'
+  ]],
+  ['2025-09-09','Accounts Revision',[
+    'Company & Analysis: Ch 7–11, Statements, Ratios',
+    'Past questions: Company + Analysis'
+  ]],
+  ['2025-09-10','English Literature Revision',[
+    'Macbeth overview',
+    'All Prose pieces recap',
+    'All Poems recap',
+    'Past questions set 1'
+  ]],
+  ['2025-09-11','English Language Revision',[
+    'Composition + Directed Writing',
+    'Proposal + Grammar',
+    'Comprehension + practice paper'
+  ]],
+  ['2025-09-12','Legal Studies Final Rev',[
+    'Units 1–3 quick scan',
+    'Units 4–5 recap',
+    'Units 6–7 + past questions'
+  ]],
+  ['2025-09-13','Exam',[
+    'Legal Studies (light 1–2h review only)'
+  ]],
+  ['2025-09-14','Commerce Final Rev',[
+    'Ch 1–14 recap',
+    'Past questions set 2'
+  ]],
+  ['2025-09-15','Exam',[
+    'Commerce (light morning review)'
+  ]],
+  ['2025-09-16','Economics Final Rev',[
+    'Micro (Ch 2–9) recap',
+    'Macro (Ch 10–12, 18) recap',
+    'Past questions set 2'
+  ]],
+  ['2025-09-17','Exam',[
+    'Economics (light morning review)'
+  ]],
+  ['2025-09-18','Accounts Final Rev',[
+    'Partnership + Company + Analysis recap',
+    'Past questions (light)'
+  ]],
+  ['2025-09-19','Exam',[
+    'Accounts (light morning review)'
+  ]]
+];
+
+const SUBJECT_COLORS = {
+  'Legal Studies':'#6c8bff',
+  'Commerce':'#5cc8a6',
+  'Economics':'#f2a65a',
+  'Accounts':'#ff7d8c',
+  'English Literature':'#c49bff',
+  'English Language':'#6fd3ff',
+  'Buffer':'#9aa1b2',
+  'Commerce Revision':'#5cc8a6',
+  'Economics Revision':'#f2a65a',
+  'Accounts Revision':'#ff7d8c',
+  'English Literature Revision':'#c49bff',
+  'English Language Revision':'#6fd3ff',
+  'Legal Studies Final Rev':'#6c8bff',
+  'Exam':'#ff4e5e'
+};
+
+/* ========== STATE ========== */
+const KEY = 'studyCalendar.v1';
+let state = JSON.parse(localStorage.getItem(KEY) || '{}'); // { [date]: { ticks: {i:true}, notes:'', extras:[string,string] } }
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+/* ========== RENDER CALENDAR ========== */
+const grid = document.getElementById('grid');
+
+function getWeeks(startDate, endDate){
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  // Go to Monday of the first week
+  const day = start.getDay() || 7; // Mon=1..Sun=7
+  start.setDate(start.getDate() - (day-1));
+  const weeks = [];
+  let d = new Date(start);
+  while(d <= end || (d.getDay() !== 1)){
+    weeks.push(new Date(d));
+    d.setDate(d.getDate()+1);
+  }
+  return weeks;
+}
+
+const start = D('2025-08-18');
+const end   = D('2025-09-19');
+
+function fmt(d){ return d.toISOString().slice(0,10); }
+
+function render(){
+  grid.innerHTML = '';
+  const days = getWeeks(start, end);
+  const byDate = Object.fromEntries(plan.map(p=>[p[0], p]));
+  days.forEach(date=>{
+    const key = fmt(date);
+    const cell = document.createElement('button');
+    cell.className = 'cell';
+    cell.setAttribute('aria-label', key);
+    // Day number
+    const num = document.createElement('div');
+    num.textContent = date.getDate();
+    num.className = 'muted';
+    cell.appendChild(num);
+
+    // Content if in plan
+    if(byDate[key]){
+      const subj = byDate[key][1];
+      const badge = document.createElement('div');
+      badge.className = 'badge';
+      badge.style.borderColor = SUBJECT_COLORS[subj] || 'var(--ring)';
+      badge.style.color = SUBJECT_COLORS[subj] || 'var(--ink)';
+      badge.innerHTML = `<span class="subject">${subj}</span>`;
+      if(subj.toLowerCase().includes('exam')) badge.classList.add('exam');
+      if(subj.toLowerCase().includes('revision')) badge.classList.add('rev');
+      cell.appendChild(badge);
+
+      // Short hint (first task)
+      const hint = document.createElement('div');
+      hint.className='small';
+      hint.textContent = byDate[key][2][0];
+      cell.appendChild(hint);
+
+      // completion dot
+      const st = state[key];
+      const tasks = byDate[key][2];
+      const doneCount = st?.ticks ? Object.values(st.ticks).filter(Boolean).length : 0;
+      if(doneCount === tasks.length){
+        cell.classList.add('done');
+      }
+    } else {
+      cell.style.opacity = .35;
+    }
+
+    // Click → open modal
+    cell.addEventListener('click',()=>openDay(key));
+    grid.appendChild(cell);
+  });
+
+  updateKPIs();
+}
+
+render();
+
+/* ========== MODAL ========== */
+const modal = document.getElementById('modal');
+const dayTitle = document.getElementById('dayTitle');
+const daySubtitle = document.getElementById('daySubtitle');
+const taskList = document.getElementById('taskList');
+const notesEl = document.getElementById('notes');
+const addBtn = document.getElementById('addCustom');
+const customInput = document.getElementById('customInput');
+let currentDay = null;
+
+function openDay(key){
+  currentDay = key;
+  const day = new Date(key+' 00:00:00');
+  const data = plan.find(p=>p[0]===key);
+  const st = state[key] || {ticks:{}, notes:'', extras:[]};
+  state[key] = st; // ensure existence
+
+  dayTitle.textContent = day.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'short', year:'numeric' });
+  daySubtitle.innerHTML = `<span class="badge" style="border-color:${SUBJECT_COLORS[data?.[1]]||'var(--ring)'};color:${SUBJECT_COLORS[data?.[1]]||'var(--ink)'}">${data?data[1]:'No task'}</span>`;
+
+  // tasks
+  taskList.innerHTML = '';
+  const tasks = [...(data?data[2]:[]) , ...st.extras||[]];
+  tasks.forEach((t, i)=>{
+    const row = document.createElement('label');
+    row.className = 'task';
+    row.innerHTML = `
+      <input type="checkbox" ${st.ticks[i]?'checked':''} data-i="${i}">
+      <div>${t}</div>
+    `;
+    row.querySelector('input').addEventListener('change', (e)=>{
+      st.ticks[e.target.dataset.i] = e.target.checked;
+      save(); render();
+    });
+    taskList.appendChild(row);
+  });
+
+  // notes
+  notesEl.value = st.notes||'';
+  notesEl.oninput = () => { state[key].notes = notesEl.value; save(); };
+
+  // actions
+  document.getElementById('markAll').onclick = ()=>{
+    const count = tasks.length;
+    state[key].ticks = {};
+    for(let i=0;i<count;i++) state[key].ticks[i]=true;
+    save(); openDay(key); render();
+  };
+  document.getElementById('resetDay').onclick = ()=>{
+    state[key] = {ticks:{}, notes:'', extras:[]};
+    save(); openDay(key); render();
+  };
+  addBtn.onclick = ()=>{
+    const txt = customInput.value.trim();
+    if(!txt) return;
+    state[key].extras = state[key].extras||[];
+    state[key].extras.push(txt);
+    customInput.value='';
+    save(); openDay(key);
+  };
+
+  modal.classList.add('show');
+}
+
+document.getElementById('closeModal').onclick = ()=> modal.classList.remove('show');
+modal.addEventListener('click', (e)=>{ if(e.target===modal) modal.classList.remove('show'); });
+
+/* ========== KPIs & RING ========== */
+function countTotals(){
+  let total=0, checked=0, sylTot=0, sylChk=0, revTot=0, revChk=0;
+  const syllabusEnd = '2025-09-05';
+  plan.forEach(([date, subj, tasks], di)=>{
+    const st = state[date]?.ticks || {};
+    const baseCount = tasks.length + (state[date]?.extras?.length || 0);
+    total += baseCount;
+    const done = Object.values(st).filter(Boolean).length;
+    checked += Math.min(done, baseCount);
+    if(date < syllabusEnd){ sylTot += baseCount; sylChk += Math.min(done, baseCount); }
+    else { revTot += baseCount; revChk += Math.min(done, baseCount); }
+  });
+  return {total, checked, sylTot, sylChk, revTot, revChk};
+}
+
+function updateKPIs(){
+  const {total, checked, sylTot, sylChk, revTot, revChk} = countTotals();
+  const pct = total? Math.round(checked*100/total):0;
+  document.getElementById('ring').style.setProperty('--pct', pct);
+  document.getElementById('pct').textContent = pct+'%';
+  document.getElementById('counts').textContent = `${checked} / ${total}`;
+  document.getElementById('kpi-syl').textContent = sylTot? Math.round(sylChk*100/sylTot)+'%':'0%';
+  document.getElementById('kpi-rev').textContent = revTot? Math.round(revChk*100/revTot)+'%':'0%';
+
+  // Build subject filter chips
+  const filters = document.getElementById('filters');
+  filters.innerHTML='';
+  const subjects = [...new Set(plan.map(p=>p[1]))];
+  subjects.forEach(s=>{
+    const chip = document.createElement('button');
+    chip.className='ghost';
+    chip.textContent = s;
+    chip.style.borderColor = SUBJECT_COLORS[s]||'var(--ring)';
+    chip.onclick = ()=> filterSubject(s);
+    filters.appendChild(chip);
+  });
+}
+
+function filterSubject(subject){
+  // scroll to first date of subject
+  const idx = plan.findIndex(p=>p[1]===subject);
+  if(idx>-1){
+    const targetDate = plan[idx][0];
+    openDay(targetDate);
+  }
+}
+
+/* ========== THEME ========== */
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.onclick = ()=>{
+  document.body.classList.toggle('light');
+  localStorage.setItem('theme', document.body.classList.contains('light')?'light':'dark');
+};
+(function initTheme(){
+  const t = localStorage.getItem('theme');
+  if(t==='dark') document.body.classList.remove('light');
+})();
+
+/* ========== EXPORT / IMPORT / RESET ========== */
+document.getElementById('exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'study-progress.json';
+  a.click();
+};
+document.getElementById('importInput').onchange = (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{ try{ state = JSON.parse(reader.result); save(); render(); alert('Imported!'); }catch(err){ alert('Invalid file'); } };
+  reader.readAsText(file);
+};
+document.getElementById('resetAll').onclick = ()=>{
+  if(confirm('Reset ALL progress, notes, extras?')){ state={}; save(); render(); }
+};
+
+/* ========== POMODORO ========== */
+let timer=null, secs=25*60;
+const clock = document.getElementById('clock');
+function show(){ const m=String(Math.floor(secs/60)).padStart(2,'0'); const s=String(secs%60).padStart(2,'0'); clock.textContent=`${m}:${s}`; }
+function tick(){ if(secs>0){ secs--; show(); } else { clearInterval(timer); timer=null; alert('Time! Take a break or start next focus.'); } }
+document.getElementById('startPom').onclick = ()=>{ if(!timer){ timer=setInterval(tick,1000); } };
+document.getElementById('stopPom').onclick = ()=>{ clearInterval(timer); timer=null; };
+document.getElementById('resetPom').onclick = ()=>{ clearInterval(timer); timer=null; secs=25*60; show(); };
+document.getElementById('work25').onclick = ()=>{ secs=25*60; show(); };
+document.getElementById('short5').onclick = ()=>{ secs=5*60; show(); };
+document.getElementById('long15').onclick = ()=>{ secs=15*60; show(); };
+show();
+</script>
+</body>
+</html>
